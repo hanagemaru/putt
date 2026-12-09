@@ -1,5 +1,12 @@
 # 現在地 / Project Status
 
+## 2026-12-10: SNS共有・集客の現在地（記録同期）
+
+- 2026-10-23に結果画面の「結果をシェア」1ボタンを公開（[#116](https://github.com/hanagemaru/putt/pull/116)）。PNG・簡潔な結果文・リンクを端末標準共有へ渡す。ハッシュタグ、挑戦文、X専用ボタンは現行仕様に含めない。
+- 11/25に共有先を正式URL https://hanage.app/games/putt/play/ へ変更（[#119](https://github.com/hanagemaru/putt/pull/119)）。共有UTM維持、画像内URLはhanage.app。12/4に固定OGP画像1200×630とタグを本番反映（[#120](https://github.com/hanagemaru/putt/pull/120)）。
+- 計測は本番稼働済み（訪問・初打・ホール完了・ラウンド完了）。11/24時点の集計は訪問66/初打19/ホール完了16/ラウンド完了9。最新値・共有経由流入の実機確認・XのOGP表示は未確認。翌日/翌週の再訪は未計測。
+- 画像なしX専用投稿、週間チャレンジ等は未決/未公開。AdSenseは11/24に3回目否認。ハブの[最新状況](https://github.com/hanagemaru/hanage-hub/blob/main/docs/PROJECT_STATUS.md)を参照。下方の10月時点の「プレビュー」「本番未反映」等は当時の履歴。
+
 ## 2026-11-14: Puttをハブ配下に本番公開（最新・検証済み）
 
 - **本番公開済み:** https://hanage.app/games/putt/play/ （別Cloudflare Worker `putt-hub`、ZoneのPutt専用2 Routes）。元の https://putt.hanage.app/ も同時に維持。
