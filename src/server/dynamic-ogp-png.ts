@@ -1,0 +1,37 @@
+import type { CardResult } from '../dynamic-ogp';
+import { WIDTH,HEIGHT,renderPng } from './ogp-png';
+import { GLYPHS } from './ogp-font';
+const PALETTE=['#101c14','#edf6e9','#a5de7f','#1b3022','#243d2b','#abc5a6','#f1cd86','#4c8246','#365e32'];
+// All layout coordinates are logical pixels at 2x, independent of client dimensions.
+export async function renderCard(result:CardResult):Promise<Uint8Array<ArrayBuffer>>{
+  const raw=new Uint8Array((WIDTH+1)*HEIGHT);
+  const rect=(x:number,y:number,w:number,h:number,c:number)=>{
+    for(let row=y*2;row<(y+h)*2;row++)raw.fill(c,row*(WIDTH+1)+1+x*2,row*(WIDTH+1)+1+(x+w)*2);
+  };
+  const text=(value:string,x:number,y:number,scale:number,color:number,align:'left'|'center'='left')=>{
+    const chars=[...value.toUpperCase()];
+    const width=chars.length*6*scale-scale;
+    const left=align==='center'?x-Math.floor(width/2):x;
+    for(const [i,char] of chars.entries()){
+      const glyph=GLYPHS[char];if(!glyph)throw Error('Missing glyph '+char);
+      for(let r=0;r<7;r++)for(let c=0;c<5;c++)if(glyph[r]&(16>>c))rect(left+(i*6+c)*scale,y+r*scale,scale,scale,color);
+    }
+  };
+  text('PUTT',26,20,5,2);text(result.tourId,170,28,3,5);
+  const diff=result.totalStrokes-result.totalPar;
+  const relative=diff===0?'E':diff>0?'+'+diff:String(diff);
+  text(String(result.totalStrokes),30,78,14,1);
+  text('STROKES',30,188,3,5);
+  text(relative,425,78,9, diff>0?6:2,'center');
+  text('PAR '+result.totalPar,425,154,4,5,'center');
+  // The result table, not a fabricated course screenshot, represents the actual round.
+  for(const [i,hole] of result.scores.entries()){
+    const x=24+i*61;
+    rect(x,220,59,58,i%2?4:3);
+    text('H'+(i+1),x+29,226,2,5,'center');
+    text(String(hole.strokes)+(hole.holedOut?'':'*'),x+29,246,3,hole.holedOut?1:6,'center');
+  }
+  if(result.gaveUp)text('* CONCEDED HOLE',24,290,2,6);
+  text('HANAGE.APP',455,290,2,2);
+  return renderPng(raw,PALETTE);
+}
