@@ -17,7 +17,7 @@ try{
    await page.screenshot({path:'putt-ogp-'+lang+'-result.png'});
    await button.click();
    const intent=new URL(await page.evaluate(()=>window.__intent));
-   assert.equal(intent.hostname,'twitter.com');assert.ok(intent.searchParams.get('text').includes('39'));
+   assert.equal(intent.hostname,'twitter.com');assert.ok(intent.searchParams.get('text').includes(review==='1'?'44':'39'));
    const card=new URL(intent.searchParams.get('url'));assert.equal(card.origin,new URL(base).origin);
    assert.ok(card.pathname.includes('/api/share/v1/'+tour+'-'));
    const img=await context.newPage();await img.goto(card.href+'.png');await img.locator('img').waitFor({state:'visible'});
