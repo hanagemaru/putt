@@ -3,7 +3,7 @@ import { inflateSync } from 'node:zlib';
 const base=process.env.PREVIEW_URL;
 assert.ok(base,'Missing preview URL');
 const pars=[4,3,5,4,4,3,5,4,4];
-const token=(tour,conceded)=>tour+'-'+Buffer.from(pars.flatMap((p,i)=>[p*2+Number(!(conceded&&i===2)),p+Number(i%3===0)])).toString('base64url');
+const token=(tour,conceded)=>tour+'-'+Buffer.from(pars.flatMap((p,i)=>[p*2+Number(!(conceded&&i===2)),conceded&&i===2?p*2:p+Number(i%3===0)])).toString('base64url');
 for(const tour of ['beginner','standard','advanced','expert'])for(const lang of ['ja','en']){
   const page=new URL('/api/share/v1/'+token(tour,lang==='en')+'/'+lang,base);
   const response=await fetch(page,{headers:{'User-Agent':'Twitterbot/1.0'},redirect:'manual'});
@@ -12,7 +12,7 @@ for(const tour of ['beginner','standard','advanced','expert'])for(const lang of 
   assert.ok(html.includes('summary_large_image'));
   assert.ok(html.includes(page.href+'.png'));
   assert.ok(html.includes(tour.toUpperCase()));
-  assert.ok(html.includes('39'));
+  assert.ok(html.includes(lang==='en'?'44':'39'));
   assert.ok(html.includes('tour='+tour+'&amp;lang='+lang+'&amp;utm_source=share&amp;utm_medium=share'));
   assert.ok(html.includes('location.replace('));
   assert.ok(!html.includes('<img '));
