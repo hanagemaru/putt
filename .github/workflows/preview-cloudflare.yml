@@ -85,3 +85,8 @@ jobs:
             echo
             echo "- \`/api/health\`: \`$health\`"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify Putt dynamic OGP preview
+        run: node scripts/verify-dynamic-ogp.mjs
+        env:
+          PREVIEW_URL: ${{ steps.upload.outputs.url }}
