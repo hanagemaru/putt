@@ -8,8 +8,8 @@ import { renderRoundResult } from './round-result-view';
 const tour = tourById(new URLSearchParams(location.search).get('tour'));
 const sample = new Round(tour.seeds);
 for (let index = 0; index < tour.seeds.length; index++) {
-  const par = 3 + index % 3;
-  sample.recordHole(par, par + (index % 3 === 0 ? 1 : 0), true);
+  const par = [4,3,5,4,4,3,5,4,4][index];
+  sample.recordHole(par, par + (index % 3 === 0 ? 1 : 0), !(new URLSearchParams(location.search).get('review') === '1' && index === 2));
   sample.next();
 }
 ensurePixelFont(language());
