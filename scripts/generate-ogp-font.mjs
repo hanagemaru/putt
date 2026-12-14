@@ -13,8 +13,8 @@ try {
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     ctx.font='16px ActualPuttFont';ctx.textBaseline='alphabetic';ctx.fillStyle='white';
     const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 +-*./:';
-    const advance=Math.round(ctx.measureText('0').width);
-    if(advance<6||advance>12)throw Error('Unexpected font advance '+advance);
+    const advance=Math.max(...[...chars].map(ch=>Math.ceil(Math.max(ctx.measureText(ch).width,ctx.measureText(ch).actualBoundingBoxRight))))+1;
+    if(advance<6||advance>16)throw Error('Unexpected font advance '+advance);
     const glyphs={};let top=20,bottom=0;
     for(const char of chars){
       ctx.clearRect(0,0,16,20);ctx.fillText(char,0,16);
