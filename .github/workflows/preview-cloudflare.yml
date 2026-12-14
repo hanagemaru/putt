@@ -27,6 +27,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Prepare actual game font for result cards and browser QA
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          npx playwright install chromium --with-deps
+          node scripts/generate-ogp-font.mjs
       # プレビューも独自ドメインと同じ条件で見たいので、ベースパスは / でビルドする
       - run: npm run build:cloudflare
         env:
