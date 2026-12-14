@@ -139,7 +139,7 @@ export default defineConfig({
         ],
         // 単独URLで開かれても本編のHTMLを返す。検証ページはネットワークのまま
         navigateFallback: `${base}index.html`,
-        navigateFallbackDenylist: [/\/swipe-test\//, /\/green-test\//, /\/jingle-test\//],
+        navigateFallbackDenylist: [/\/api\/share\//, /\/swipe-test\//, /\/green-test\//, /\/jingle-test\//],
         cleanupOutdatedCaches: true,
       },
     }),
