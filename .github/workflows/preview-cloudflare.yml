@@ -95,3 +95,14 @@ jobs:
         run: node scripts/verify-dynamic-ogp.mjs
         env:
           PREVIEW_URL: ${{ steps.upload.outputs.url }}
+
+      - name: Verify mobile result and direct tour navigation
+        run: node scripts/verify-dynamic-ogp-browser.mjs
+        env:
+          PREVIEW_URL: ${{ steps.upload.outputs.url }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: putt-ogp-screenshots
+          path: putt-ogp-*.png
+          if-no-files-found: ignore
