@@ -27,8 +27,8 @@ function buildManifest(basePath: string): string {
   return `${JSON.stringify(
     {
       id: basePath,
-      name: 'putt パッティングゲーム',
-      short_name: 'putt',
+      name: 'PUTT パッティングゲーム',
+      short_name: 'PUTT',
       description: 'スマホ縦画面で遊ぶ一人称パッティングゲーム',
       lang: 'ja',
       start_url: basePath,
