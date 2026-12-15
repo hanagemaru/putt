@@ -12,6 +12,8 @@ for(const tour of ['beginner','standard','advanced','expert'])for(const lang of 
   assert.ok(html.includes('summary_large_image'));
   assert.ok(html.includes(page.href+'.png'));
   assert.ok(html.includes(tour.toUpperCase()));
+  assert.ok(html.includes('content="PUTT'));
+  assert.ok(!html.includes('content="Putt'));
   assert.ok(html.includes(lang==='en'?'44':'39'));
   assert.ok(html.includes('tour='+tour+'&amp;lang='+lang+'&amp;utm_source=share&amp;utm_medium=share'));
   assert.ok(html.includes('location.replace('));
