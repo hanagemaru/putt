@@ -10,7 +10,7 @@ export async function createResultImage(result: ShareResult, scores: readonly Ho
   canvas.width = L.width;
   canvas.height = L.height;
   const family = getComputedStyle(document.documentElement).getPropertyValue('--pixel-font').trim() || 'sans-serif';
-  try { await document.fonts.load(`${L.labelSize}px ${family}`, 'Putt 0123456789 9ホール 合計打数 このスコアを超えられる？ ギブアップあり'); } catch { /* System-font fallback. */ }
+  try { await document.fonts.load(`${L.labelSize}px ${family}`, 'PUTT 0123456789 9ホール 合計打数 このスコアを超えられる？ ギブアップあり'); } catch { /* System-font fallback. */ }
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas is unavailable');
   ctx.fillStyle = '#101c14';
@@ -24,7 +24,7 @@ export async function createResultImage(result: ShareResult, scores: readonly Ho
     ctx.textAlign = align;
     ctx.fillText(value, x, y);
   };
-  text('Putt', L.padding, L.headerY, L.titleSize, '#a5de7f');
+  text('PUTT', L.padding, L.headerY, L.titleSize, '#a5de7f');
   text(result.tourName, L.padding, L.courseY, L.courseSize);
   text(String(result.totalStrokes), L.padding, L.scoreY, L.scoreSize);
   const diff = result.totalStrokes - result.totalPar;
