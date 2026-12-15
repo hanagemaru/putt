@@ -17,7 +17,7 @@ export async function renderCard(result:CardResult):Promise<Uint8Array<ArrayBuff
       for(let r=0;r<FONT_HEIGHT;r++)for(let c=0;c<FONT_WIDTH;c++)if(glyph[r]&(1<<(FONT_WIDTH-1-c)))rect(left+(i*FONT_WIDTH+c)*scale,y+r*scale,scale,scale,color);
     }
   };
-  text('putt',26,17,4,2);text(result.tourId.toUpperCase(),210,28,2,5);
+  text('PUTT',26,17,4,2);text(result.tourId.toUpperCase(),210,28,2,5);
   const diff=result.totalStrokes-result.totalPar;
   const relative=diff===0?'E':diff>0?'+'+diff:String(diff);
   text(String(result.totalStrokes),30,79,Math.min(7,Math.floor(96/FONT_HEIGHT),Math.floor(270/(String(result.totalStrokes).length*FONT_WIDTH))),1);
