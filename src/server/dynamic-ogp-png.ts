@@ -27,10 +27,14 @@ export async function renderCard(result:CardResult):Promise<Uint8Array<ArrayBuff
   // The result table, not a fabricated course screenshot, represents the actual round.
   for(const [i,hole] of result.scores.entries()){
     const x=24+i*61;
-    rect(x,220,59,58,i%2?4:3);
-    text('H'+(i+1),x+29,224,1,5,'center');
+    rect(x,204,60,82,i%2?4:3);
+    text('H'+(i+1),x+30,206,1,5,'center');
     const score=String(hole.strokes)+(hole.holedOut?'':'*');
-    text(score,x+29,242,Math.min(2,Math.floor(54/(score.length*FONT_WIDTH))),hole.holedOut?1:6,'center');
+    const delta=hole.strokes-hole.par;
+    const parDiff=delta===0?'E':delta>0?'+'+delta:String(delta);
+    const fit=(value:string)=>Math.min(2,Math.floor(60/(value.length*FONT_WIDTH)));
+    text(score,x+30,222,fit(score),hole.holedOut?1:6,'center');
+    text(parDiff,x+30,254,fit(parDiff),delta<0?2:delta>0?6:1,'center');
   }
   if(result.gaveUp)text('* CONCEDED HOLE',24,289,1,6);
   text('HANAGE.APP',455,289,1,2);

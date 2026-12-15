@@ -4,7 +4,7 @@ const base=process.env.PREVIEW_URL;
 assert.ok(base);
 const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
 try{
- for(const [lang,tour,review,width,height] of [['ja','beginner','0',320,480],['ja','beginner','0',390,844],['en','expert','1',390,844]]){
+ for(const [lang,tour,review,width,height] of [['ja','beginner','0',320,480],['ja','standard','1',390,844],['en','advanced','0',320,480],['en','expert','1',390,844]]){
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   try{
    const page=await context.newPage();
@@ -14,7 +14,7 @@ try{
    const button=page.locator('#score-share');
    await button.waitFor({state:'visible'});assert.equal(await button.innerText(),lang==='ja'?'Xでポスト':'POST ON X');
    assert.equal(await page.locator('#score-overlay').isVisible(),true);
-   await page.screenshot({path:'putt-ogp-'+lang+'-result.png'});
+   await page.screenshot({path:'putt-ogp-'+lang+'-'+width+'-result.png'});
    assert.equal(await page.title(),'PUTT');
    assert.equal(await page.locator('.share-card-image img').count(),0,'no eager image');
    await button.click();
@@ -46,11 +46,15 @@ try{
    await dialog.locator('.share-card-status').filter({hasText:lang==='ja'?'画像を確認できませんでした':'Image unavailable'}).waitFor();
    assert.equal(blocked,1);
    assert.ok(await dialog.locator('.share-confirm-post').isEnabled());
+   await dialog.locator('.share-confirm-post').click();
+   await dialog.waitFor({state:'hidden'});
+   assert.equal(await page.evaluate(()=>window.__intent),intent.href,'posting remains possible after image failure');
+   await button.click();
    await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
    await page.unroute(card.href+'.png');
    const img=await context.newPage();await img.goto(card.href+'.png');await img.locator('img').waitFor({state:'visible'});
    assert.equal(await img.locator('img').evaluate(e=>e.naturalWidth),1200);
-   await img.screenshot({path:'putt-ogp-'+lang+'-image.png'});await img.close();
+   await img.screenshot({path:'putt-ogp-'+lang+'-'+width+'-image.png'});await img.close();
    const dest=new URL('/',base);dest.search=new URLSearchParams({tour,lang,utm_source:'share',utm_medium:'share'}).toString();
    await page.goto(card.href);await page.waitForURL(dest.href);
    await page.locator('#hud-hole-number').waitFor({state:'visible'});

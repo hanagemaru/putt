@@ -10,7 +10,9 @@ const sample = new Round(tour.seeds);
 for (let index = 0; index < tour.seeds.length; index++) {
   const par = [4,3,5,4,4,3,5,4,4][index];
   const conceded = new URLSearchParams(location.search).get('review') === '1' && index === 2;
-  sample.recordHole(par, conceded ? par * 2 : par + (index % 3 === 0 ? 1 : 0), !conceded);
+  // Include eagle, birdie, even, bogey and double bogey in every preview.
+  const delta = [-1,0,0,2,-2,1,1,0,2][index];
+  sample.recordHole(par, conceded ? par * 2 : par + delta, !conceded);
   sample.next();
 }
 ensurePixelFont(language());
