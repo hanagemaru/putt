@@ -21,7 +21,7 @@ export async function renderCard(result:CardResult):Promise<Uint8Array<ArrayBuff
   const diff=result.totalStrokes-result.totalPar;
   const relative=diff===0?'E':diff>0?'+'+diff:String(diff);
   text(String(result.totalStrokes),30,79,Math.min(7,Math.floor(96/FONT_HEIGHT),Math.floor(270/(String(result.totalStrokes).length*FONT_WIDTH))),1);
-  text('STROKES',30,184,2,5);
+  text('STROKES',30,170,2,5);
   text(relative,425,82,Math.min(5,Math.floor(230/(relative.length*FONT_WIDTH))), diff>0?6:2,'center');
   text('PAR '+result.totalPar,425,163,2,5,'center');
   // The result table, not a fabricated course screenshot, represents the actual round.
