@@ -6,9 +6,9 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <title>putt</title>
+    <title>PUTT</title>
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Putt" />
+    <meta property="og:title" content="PUTT" />
     <meta property="og:image" content="https://hanage.app/games/putt/play/ogp.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -25,7 +25,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <!-- viewport-fit=cover と組み合わせて、iOS でも画面いっぱいに出す。上端は safe-area で避ける -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="putt" />
+    <meta name="apple-mobile-web-app-title" content="PUTT" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
     <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
     <style>
@@ -907,6 +907,33 @@
           display: flex;
         }
       }
+      /* Title-free X share confirmation, aligned with the score card design. */
+      .share-confirm-dialog {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: min(92vw, 360px);
+        max-height: calc(100dvh - 24px);
+        padding: 14px;
+        border: 3px solid #74cf5c;
+        background: #101c14;
+        color: #edf6e9;
+        box-shadow: 0 0 0 3px #0d140d, 8px 8px 0 rgba(0,0,0,.5);
+        overflow-y: auto;
+        font-family: var(--pixel-font);
+        touch-action: pan-y;
+      }
+      .share-confirm-dialog::backdrop { background: rgba(6,12,6,.88); }
+      .share-confirm-content { display: grid; gap: 10px; text-align: center; }
+      .share-card-caption { font-size: 15px; color: #bcd0c0; }
+      .share-card-image { position: relative; width: 100%; aspect-ratio: 1200 / 630; overflow: hidden; background: #101c14; border: 1px solid #4c8246; }
+      .share-card-image img { display: block; width: 100%; height: auto; }
+      .share-card-status { position: absolute; inset: 0; display: grid; place-content: center; padding: 8px; background: #101c14; color: #bcd0c0; font-size: 14px; }
+      .share-card-status[hidden] { display: none; }
+      .share-card-note { font-size: 12px; color: #bcd0c0; line-height: 1.4; }
+      .share-confirm-dialog button { font-family: inherit; font-size: 16px; color: #edf6e9; min-height: 44px; cursor: pointer; }
+      .share-confirm-dialog .share-confirm-back { background: #243d2b; }
+      .share-confirm-dialog button:focus-visible { outline: 2px solid #eef7ec; outline-offset: 2px; }
     </style>
   </head>
   <body>
