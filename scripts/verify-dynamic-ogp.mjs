@@ -15,8 +15,13 @@ const fontSource=await readFile(new URL('../src/server/ogp-font.ts',import.meta.
 const fontWidth=Number(fontSource.match(/FONT_WIDTH=(\d+);/)[1]);
 const fontHeight=Number(fontSource.match(/FONT_HEIGHT=(\d+);/)[1]);
 const glyphs=JSON.parse(fontSource.match(/GLYPHS:Record<string,number\[\]>=(\{.*\});/)[1]);
-const palette=['#101c14','#edf6e9','#a5de7f','#1b3022','#243d2b','#abc5a6','#f1cd86'];
+const palette=['#101c14','#edf6e9','#a5de7f','#1b3022','#243d2b','#abc5a6','#f1cd86','#9ede8a','#0d140d','#27431f'];
 assert.equal(fontHeight,16);
+// Guard the corresponding game title style against accidental drift.
+const entry=await readFile(new URL('../src/entry.ts',import.meta.url),'utf8');
+const titleStyle=entry.match(/\.menu-title\s*\{([^}]+)\}/)[1];
+for(const css of ['letter-spacing: 0.16em','color: #9ede8a','3px 0 #0d140d','-3px 0 #0d140d','0 3px #0d140d','0 -3px #0d140d','6px 6px 0 #27431f'])
+  assert.ok(titleStyle.includes(css),'game title style changed: '+css);
 function verifyPixels(b,holes,tour){
   assert.deepEqual([...b.subarray(0,8)],[137,80,78,71,13,10,26,10]);
   assert.equal(b.readUInt32BE(16),1200);
@@ -70,10 +75,27 @@ function verifyPixels(b,holes,tour){
   const relative=d=>d===0?'E':d>0?'+'+d:String(d);
   const color=d=>d===0?1:d>0?6:2;
   const total=holes.reduce((n,h)=>n+h.strokes,0),par=holes.reduce((n,h)=>n+h.par,0);
-  label('PUTT',44,32,540,84,6,2,'left',1);
+  areas.push({x:44,y:10,w:540,h:124});
+  // Expected logo is rasterized from the game font and the menu CSS's
+  // hard outline/shadow, with 2x offsets for its large title.
+  const logoPoints=[];
+  for(const [i,ch] of [...'PUTT'].entries()){
+    const points=[];
+    for(let r=0;r<fontHeight;r++)for(let c=0;c<fontWidth;c++)
+      if(glyphs[ch][r]&(1<<(fontWidth-1-c)))points.push([c,r]);
+    const min=Math.min(...points.map(p=>p[0])),max=Math.max(...points.map(p=>p[0]));
+    const start=50+i*84+Math.floor((64-(max-min+1)*8)/2);
+    for(const [c,r] of points)logoPoints.push([start+(c-min)*8,16+(r-2)*8]);
+  }
+  for(const [dx,dy,color] of [[12,12,9],[6,0,8],[-6,0,8],[0,6,8],[0,-6,8],[0,0,7]]){
+    for(const [x,y] of logoPoints){
+      assert.ok(x+dx>=44&&x+dx+13<=584&&y+dy>=10&&y+dy+8<=134,'logo outside header');
+      fill(x+dx,y+dy,13,8,color);
+    }
+  }
   label(tour.toUpperCase(),616,32,540,84,4,5,'right');
-  label(String(total),44,140,534,156,12,1,'center',2);
-  label(relative(total-par),622,140,534,156,12,color(total-par),'center',2);
+  label(String(total),44,148,534,148,12,1,'center',2);
+  label(relative(total-par),622,148,534,148,12,color(total-par),'center',2);
   label('STROKES',44,310,534,52,4,5);
   label('PAR '+par,622,310,534,52,4,5);
   for(const [i,h] of holes.entries()){

@@ -1,7 +1,7 @@
 import type { CardResult } from '../dynamic-ogp';
 import { WIDTH,HEIGHT,renderPng } from './ogp-png';
 import { GLYPHS,FONT_WIDTH,FONT_HEIGHT } from './ogp-font';
-const PALETTE=['#101c14','#edf6e9','#a5de7f','#1b3022','#243d2b','#abc5a6','#f1cd86'];
+const PALETTE=['#101c14','#edf6e9','#a5de7f','#1b3022','#243d2b','#abc5a6','#f1cd86','#9ede8a','#0d140d','#27431f'];
 type Box={x:number;y:number;w:number;h:number};
 type Align='left'|'center'|'right';
 const CAP_TOP=2,CAP_HEIGHT=13;
@@ -53,11 +53,34 @@ export async function renderCard(result:CardResult):Promise<Uint8Array<ArrayBuff
     }
   };
   // Header, summary, scorecard and footer use disjoint vertical bands.
-  text('PUTT',{x:44,y:32,w:540,h:84},6,2,'left',1);
+  // Reproduce the top menu's .menu-title (src/entry.ts): 0.16em
+  // tracking, green fill, four hard outline offsets and a lower-right shadow.
+  // The 128px equivalent font is twice the large mobile menu's 64px.
+  const logoBox={x:44,y:10,w:540,h:124};
+  used.push(logoBox);
+  const logoScale=8,logoWeight=5,logoAdvance=64,logoTracking=20;
+  const logo=(dx:number,dy:number,color:number)=>{
+    let cursor=50;
+    for(const char of 'PUTT'){
+      const glyph=GLYPHS[char],m=metrics[char];
+      const start=cursor+Math.floor((logoAdvance-m.ink*logoScale)/2);
+      for(let r=0;r<FONT_HEIGHT;r++)for(let c=0;c<FONT_WIDTH;c++)if(glyph[r]&(1<<(FONT_WIDTH-1-c))){
+        const px=start+(c-m.left)*logoScale+dx,py=16+(r-CAP_TOP)*logoScale+dy;
+        const w=logoScale+logoWeight;
+        if(px<logoBox.x||py<logoBox.y||px+w>logoBox.x+logoBox.w||py+logoScale>logoBox.y+logoBox.h)
+          throw Error('PUTT logo ink outside header');
+        rect(px,py,w,logoScale,color);
+      }
+      cursor+=logoAdvance+logoTracking;
+    }
+  };
+  logo(12,12,9);
+  for(const [dx,dy] of [[6,0],[-6,0],[0,6],[0,-6]])logo(dx,dy,8);
+  logo(0,0,7);
   text(result.tourId.toUpperCase(),{x:616,y:32,w:540,h:84},4,5,'right');
   const diff=result.totalStrokes-result.totalPar;
-  text(String(result.totalStrokes),{x:44,y:140,w:534,h:156},12,1,'center',2);
-  text(deltaText(diff),{x:622,y:140,w:534,h:156},12,deltaColor(diff),'center',2);
+  text(String(result.totalStrokes),{x:44,y:148,w:534,h:148},12,1,'center',2);
+  text(deltaText(diff),{x:622,y:148,w:534,h:148},12,deltaColor(diff),'center',2);
   text('STROKES',{x:44,y:310,w:534,h:52},4,5);
   text('PAR '+result.totalPar,{x:622,y:310,w:534,h:52},4,5);
   for(const [i,hole] of result.scores.entries()){
