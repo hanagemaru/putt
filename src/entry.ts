@@ -321,7 +321,7 @@ function renderTopMenu(): void {
 
   const title = document.createElement('h1');
   title.className = 'menu-title';
-  title.textContent = 'putt';
+  title.textContent = 'PUTT';
 
   const copy = t();
 
@@ -403,12 +403,12 @@ function renderTopMenu(): void {
   if (expected && newSite === expected) {
     const notice = document.createElement('aside');
     notice.className = 'menu-legacy-notice';
-    notice.setAttribute('aria-label', language() === 'ja' ? '新しいPuttについて' : 'About the new Putt');
+    notice.setAttribute('aria-label', language() === 'ja' ? '新しいPUTTについて' : 'About the new PUTT');
     notice.style.cssText = 'margin: 14px 0; padding: 12px; border: 1px solid rgba(255,255,255,.20); border-radius: 10px; text-align: center;';
     const intro = document.createElement('p');
     intro.textContent = language() === 'ja'
-      ? '新しいPuttも公開しています。こちらのPuttも引き続き遊べます。'
-      : 'A new Putt is available. You can keep playing here.';
+      ? '新しいPUTTも公開しています。こちらのPuttも引き続き遊べます。'
+      : 'A new PUTT is available. You can keep playing here.';
     intro.style.cssText = 'margin: 0 0 8px; font-size: 13px; line-height: 1.5;';
     const description = document.createElement('p');
     description.textContent = previewHost
@@ -420,7 +420,7 @@ function renderTopMenu(): void {
         : 'Both sites share a leaderboard, but player IDs and locally saved best scores are separate.');
     description.style.cssText = 'margin: 0 0 8px; font-size: 12px; line-height: 1.5; opacity: .8;';
     const newLink = externalMenuLink(
-      language() === 'ja' ? '新しいPuttで遊ぶ' : 'Play the new Putt',
+      language() === 'ja' ? '新しいPUTTで遊ぶ' : 'Play the new PUTT',
       expected,
     );
     newLink.setAttribute('data-testid', 'new-putt-link');
