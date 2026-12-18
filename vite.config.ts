@@ -27,8 +27,8 @@ function buildManifest(basePath: string): string {
   return `${JSON.stringify(
     {
       id: basePath,
-      name: 'putt パッティングゲーム',
-      short_name: 'putt',
+      name: 'PUTT パッティングゲーム',
+      short_name: 'PUTT',
       description: 'スマホ縦画面で遊ぶ一人称パッティングゲーム',
       lang: 'ja',
       start_url: basePath,
@@ -139,7 +139,7 @@ export default defineConfig({
         ],
         // 単独URLで開かれても本編のHTMLを返す。検証ページはネットワークのまま
         navigateFallback: `${base}index.html`,
-        navigateFallbackDenylist: [/\/swipe-test\//, /\/green-test\//, /\/jingle-test\//],
+        navigateFallbackDenylist: [/\/api\/share\//, /\/swipe-test\//, /\/green-test\//, /\/jingle-test\//],
         cleanupOutdatedCaches: true,
       },
     }),

@@ -1,3 +1,5 @@
+import { handleDynamicOgp } from './dynamic-ogp';
+import { SHARE_PATH } from '../dynamic-ogp';
 import { receiveGameplay } from './gameplay-analytics';
 // ランキングのサーバ（Cloudflare Workers + D1）。`docs/ranking.md` §5。
 //
@@ -59,6 +61,7 @@ interface D1Database {
 
 interface Env {
   GAMEPLAY_ANALYTICS?: string;
+  DYNAMIC_OGP_MODE?: string;
   /** D1を作る前は**無い**。無ければ器が要る入口だけ 503 を返す */
   DB?: D1Database;
 }
@@ -536,6 +539,7 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
   const apiPath = url.pathname.startsWith(`${hubPrefix}/api/`)
     ? url.pathname.slice(hubPrefix.length)
     : url.pathname;
+  if (apiPath.startsWith(SHARE_PATH)) return handleDynamicOgp(request, apiPath, env.DYNAMIC_OGP_MODE);
   if (!apiPath.startsWith('/api/')) return new Response('Not Found', { status: 404 });
 
   if (request.method === 'POST' && apiPath === '/api/gameplay-events') {

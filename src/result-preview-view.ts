@@ -8,8 +8,11 @@ import { renderRoundResult } from './round-result-view';
 const tour = tourById(new URLSearchParams(location.search).get('tour'));
 const sample = new Round(tour.seeds);
 for (let index = 0; index < tour.seeds.length; index++) {
-  const par = 3 + index % 3;
-  sample.recordHole(par, par + (index % 3 === 0 ? 1 : 0), true);
+  const par = [4,3,5,4,4,3,5,4,4][index];
+  const conceded = new URLSearchParams(location.search).get('review') === '1' && index === 2;
+  // Include eagle, birdie, even, bogey and double bogey in every preview.
+  const delta = [-1,0,0,2,-2,1,1,0,2][index];
+  sample.recordHole(par, conceded ? par * 2 : par + delta, !conceded);
   sample.next();
 }
 ensurePixelFont(language());
@@ -17,7 +20,8 @@ for (const id of ['hud', 'home-button', 'camera-controls', 'stroke-camera-contro
   document.getElementById(id)?.remove();
 }
 renderRoundResult(sample, tour);
-document.getElementById('score-note')!.textContent = 'PREVIEW';
+const note = document.getElementById('score-note')!;
+note.textContent = [note.textContent, 'PREVIEW'].filter(Boolean).join(' / ');
 for (const id of ['score-course', 'score-again', 'score-home']) {
   document.getElementById(id)?.addEventListener('click', () => {
     const url = new URL(location.href);

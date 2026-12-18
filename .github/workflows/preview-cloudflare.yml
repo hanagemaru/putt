@@ -19,7 +19,7 @@ jobs:
   preview:
     # 本番デプロイと同じリポジトリ変数で止められるようにする。手順は DEPLOY.md を参照。
     if: vars.CLOUDFLARE_DEPLOY == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,10 +27,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Prepare actual game font for result cards and browser QA
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          npx playwright install chromium --with-deps
+          node scripts/generate-ogp-font.mjs
       # プレビューも独自ドメインと同じ条件で見たいので、ベースパスは / でビルドする
       - run: npm run build:cloudflare
         env:
           VITE_RESULT_PREVIEW: 'true'
+          VITE_DYNAMIC_OGP_PREVIEW: 'true'
       - name: Upload version to Cloudflare
         id: upload
         env:
@@ -42,7 +48,9 @@ jobs:
           subject=$(git log -1 --pretty=%s)
           message="${GITHUB_REF_NAME}: ${subject}"
           # プレビューURLを含む案内は stderr に出るので、stdout へ寄せてから拾う
-          npx wrangler versions upload \
+          # Isolate this feature preview from production ranking and analytics.
+          node -e 'const fs=require("fs"); const c=fs.readFileSync("wrangler.jsonc","utf8").replace(/^[ \\t]*\/\/.*$/gm, ""); const j=JSON.parse(c); delete j.d1_databases; j.vars={GAMEPLAY_ANALYTICS:"false",DYNAMIC_OGP_MODE:"preview"};fs.writeFileSync("wrangler.ogp-preview.json",JSON.stringify(j));'
+          npx wrangler versions upload --config wrangler.ogp-preview.json \
             --tag "${GITHUB_SHA::8}" \
             --message "${message:0:100}" \
             2>&1 | tee upload.log
@@ -82,3 +90,19 @@ jobs:
             echo
             echo "- \`/api/health\`: \`$health\`"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify Putt dynamic OGP preview
+        run: node scripts/verify-dynamic-ogp.mjs
+        env:
+          PREVIEW_URL: ${{ steps.upload.outputs.url }}
+
+      - name: Verify mobile result and direct tour navigation
+        run: node scripts/verify-dynamic-ogp-browser.mjs
+        env:
+          PREVIEW_URL: ${{ steps.upload.outputs.url }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: putt-ogp-screenshots
+          path: putt-ogp-*.png
+          if-no-files-found: ignore
