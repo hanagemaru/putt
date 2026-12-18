@@ -93,17 +93,17 @@ function verifyPixels(b,holes,tour){
       fill(x+dx,y+dy,13,8,color);
     }
   }
-  label(tour.toUpperCase(),616,32,540,84,4,5,'right');
-  label(String(total),44,148,534,148,12,1,'center',2);
-  label(relative(total-par),622,148,534,148,12,color(total-par),'center',2);
-  label('STROKES',44,310,534,52,4,5);
-  label('PAR '+par,622,310,534,52,4,5);
+  label(tour.toUpperCase(),616,32,540,84,3,5,'right');
+  label(String(total),44,148,534,148,10,1,'center',2);
+  label(relative(total-par),622,148,534,148,10,color(total-par),'center',2);
+  label('STROKES',44,310,534,52,3,5);
+  label('PAR '+par,622,310,534,52,3,5);
   for(const [i,h] of holes.entries()){
     const x=44+i*124;
     fill(x,382,118,194,i%2?4:3);
     label('H'+(i+1),x+6,392,106,39,3,5);
-    label(String(h.strokes),x+6,442,106,65,5,1,'center',1);
-    label(relative(h.strokes-h.par),x+6,518,106,52,4,color(h.strokes-h.par),'center',1);
+    label(String(h.strokes),x+6,442,106,65,4,1,'center',1);
+    label(relative(h.strokes-h.par),x+6,518,106,52,3,color(h.strokes-h.par),'center',1);
   }
   label('HANAGE.APP',44,590,1112,26,2,5,'right');
   if(!raw.equals(expected)){
