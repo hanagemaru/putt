@@ -77,20 +77,20 @@ export async function renderCard(result:CardResult):Promise<Uint8Array<ArrayBuff
   logo(12,12,9);
   for(const [dx,dy] of [[6,0],[-6,0],[0,6],[0,-6]])logo(dx,dy,8);
   logo(0,0,7);
-  text(result.tourId.toUpperCase(),{x:616,y:32,w:540,h:84},4,5,'right');
+  text(result.tourId.toUpperCase(),{x:616,y:32,w:540,h:84},3,5,'right');
   const diff=result.totalStrokes-result.totalPar;
-  text(String(result.totalStrokes),{x:44,y:148,w:534,h:148},12,1,'center',2);
-  text(deltaText(diff),{x:622,y:148,w:534,h:148},12,deltaColor(diff),'center',2);
-  text('STROKES',{x:44,y:310,w:534,h:52},4,5);
-  text('PAR '+result.totalPar,{x:622,y:310,w:534,h:52},4,5);
+  text(String(result.totalStrokes),{x:44,y:148,w:534,h:148},10,1,'center',2);
+  text(deltaText(diff),{x:622,y:148,w:534,h:148},10,deltaColor(diff),'center',2);
+  text('STROKES',{x:44,y:310,w:534,h:52},3,5);
+  text('PAR '+result.totalPar,{x:622,y:310,w:534,h:52},3,5);
   for(const [i,hole] of result.scores.entries()){
     const x=44+i*124;
     rect(x,382,118,194,i%2?4:3);
     const box=(y:number,h:number)=>({x:x+6,y,w:106,h});
     text('H'+(i+1),box(392,39),3,5);
-    text(String(hole.strokes),box(442,65),5,1,'center',1);
+    text(String(hole.strokes),box(442,65),4,1,'center',1);
     const d=hole.strokes-hole.par;
-    text(deltaText(d),box(518,52),4,deltaColor(d),'center',1);
+    text(deltaText(d),box(518,52),3,deltaColor(d),'center',1);
   }
   // Concessions remain in the game result and token, but are not annotated
   // on the public image. A conceded hole still shows its actual recorded score.
