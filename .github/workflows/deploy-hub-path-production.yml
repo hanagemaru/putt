@@ -36,6 +36,7 @@ jobs:
         env:
           VITE_RANKING_API_ENABLED: 'true'
           VITE_GAMEPLAY_ANALYTICS: 'true'
+          VITE_DYNAMIC_OGP_ENABLED: 'true'
           VITE_CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
       - name: Check built game assets, PWA and canonical
         run: npm run verify:hub-preview

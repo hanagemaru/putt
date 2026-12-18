@@ -25,7 +25,7 @@
     }
   ],
   // Deployment checks the public disclosure and prepares the analytics table first.
-  "vars": { "GAMEPLAY_ANALYTICS": "true" },
+  "vars": { "GAMEPLAY_ANALYTICS": "true", "DYNAMIC_OGP_MODE": "production" },
   "observability": {
     "enabled": true
   }

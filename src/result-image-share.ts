@@ -19,7 +19,7 @@ export function prepareImageShare(result: ShareResult, scores: readonly HoleScor
   const button = document.getElementById('score-share') as HTMLButtonElement;
   button.hidden = false;
   const data = resultShareData(result, lang);
-  if (import.meta.env.VITE_DYNAMIC_OGP_PREVIEW === 'true') {
+  if (import.meta.env.VITE_DYNAMIC_OGP_PREVIEW === 'true' || import.meta.env.VITE_DYNAMIC_OGP_ENABLED === 'true') {
     const token = encodeCard(result, scores);
     const url = token ? shareUrl(location.origin, import.meta.env.BASE_URL, token, lang) : data.url;
     button.textContent = lang === 'ja' ? 'Xでポスト' : 'POST ON X';
