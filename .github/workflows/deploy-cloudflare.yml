@@ -10,7 +10,7 @@ jobs:
     # リポジトリ変数 CLOUDFLARE_DEPLOY を true にするまでスキップされる。
     # 手順は DEPLOY.md を参照。
     if: vars.CLOUDFLARE_DEPLOY == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -99,6 +99,8 @@ jobs:
           const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
           try {
             const context = await browser.newContext({ locale: 'ja-JP', serviceWorkers: 'block' });
+            // Prevent browser smoke tests from inflating production analytics.
+            await context.route('**/api/gameplay-events', route => route.fulfill({ status: 204, body: '' }));
             const old = await context.newPage();
             const response = await old.goto('https://putt.hanage.app/', { waitUntil: 'domcontentloaded' });
             assert.equal(response.status(), 200);
