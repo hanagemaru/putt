@@ -1851,6 +1851,7 @@ function showPracticeEndCard(): void {
 
 
 const tuningPanel = document.getElementById('tuning-panel') as HTMLDivElement;
+const tuningBackdrop = document.getElementById('tuning-backdrop') as HTMLDivElement;
 const putterPower = document.getElementById('putter-power') as HTMLInputElement;
 const putterPowerValue = document.getElementById('putter-power-value')!;
 const putterPowerDetail = document.getElementById('putter-power-detail')!;
@@ -1884,7 +1885,15 @@ putterPower.addEventListener('input', () => {
 });
 
 hud.adjust.addEventListener('click', () => {
+  // すでに別の指で操作中なら、途中で強さを変えない。
+  if (tuningPanel.hidden && (state !== 'STROKE' || pointerId !== null || strokeView.hasActivePointer())) return;
   tuningPanel.hidden = !tuningPanel.hidden;
+});
+// pointerdown では隠さず、click まで透明な面で受け止める。
+// 閉じる指の pointerup / click が背後のゲーム操作へ漏れないようにする。
+tuningBackdrop.addEventListener('click', (event) => {
+  event.stopPropagation();
+  tuningPanel.hidden = true;
 });
 
 for (const button of cameraButtons) {
