@@ -388,6 +388,17 @@
       #tuning-panel[hidden] {
         display: none;
       }
+      /* パネル外のタップを受け止め、背後のストローク・視点・ボタンへ通さない */
+      #tuning-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 39;
+        touch-action: none;
+      }
+      #tuning-panel[hidden] + #tuning-backdrop,
+      body.menu-active #tuning-backdrop {
+        display: none;
+      }
       #tuning-panel .tuning-title {
         font-size: 16px;
         color: #9ede8a;
@@ -1001,6 +1012,7 @@
       <input type="range" id="putter-power" />
       <div id="putter-power-detail" hidden></div>
     </div>
+    <div id="tuning-backdrop" aria-hidden="true"></div>
 
     <div id="camera-controls" aria-label="カメラ視点">
       <button type="button" class="camera-button" data-aim-view="AIM">ボール後方</button>
