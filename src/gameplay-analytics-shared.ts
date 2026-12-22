@@ -1,10 +1,11 @@
 /** Fixed categories only: never send raw URLs, UTM values, referrers or ranking identity. */
-export const ACQUISITION_SOURCES = ['x_ads', 'x_share', 'social_share', 'x_other', 'hub', 'search', 'other', 'direct'] as const;
+export const ACQUISITION_SOURCES = ['x_ads', 'x_organic', 'x_share', 'social_share', 'x_other', 'hub', 'search', 'other', 'direct'] as const;
 export type AcquisitionSource = typeof ACQUISITION_SOURCES[number];
 export const GAMEPLAY_EVENTS = ['visit', 'first_shot', 'hole_complete', 'round_complete'] as const;
 export type GameplayEvent = typeof GAMEPLAY_EVENTS[number];
 export interface GameplayPayload {
   session: string;
+  visitor?: string; // Optional game-scoped random browser ID; never a ranking identity.
   source: AcquisitionSource;
   event: GameplayEvent;
   tour: string;
@@ -19,6 +20,7 @@ export function acquisitionSource(search: string, referrer: string): Acquisition
   if (source === 'x' || source === 'twitter') {
     if (['cpc', 'paid_social'].includes(medium ?? '')) return 'x_ads';
     if (medium === 'share') return 'x_share';
+    if (['organic_social','social','organic'].includes(medium ?? '')) return 'x_organic';
     return 'x_other';
   }
   let host = '';

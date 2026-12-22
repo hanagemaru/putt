@@ -1,3 +1,4 @@
+import { analyticsIdentity, analyticsDay } from './visitor-analytics';
 import { CONFIG } from './config';
 import { acquisitionSource, type GameplayEvent, type GameplayPayload, type AcquisitionSource } from './gameplay-analytics-shared';
 
@@ -12,16 +13,18 @@ function enabled(): boolean {
   const hub = location.hostname === 'hanage.app' && ['/games/putt/play/', '/games/putt/play/index.html'].includes(location.pathname);
   if (!legacy && !hub) return false;
   const params = new URLSearchParams(location.search);
-  return !['social', 'debug', 'ranking', 'rankingMock', 'tune', 'theme', 'seed', 'gen', 'course', 'setup', 'legacyHandoff'].some(key => params.has(key));
+  return !['social', 'resultPreview', 'debug', 'ranking', 'rankingMock', 'tune', 'theme', 'seed', 'gen', 'course', 'setup', 'legacyHandoff'].some(key => params.has(key));
 }
 
-/** A tab visit with a 30-minute idle timeout; no cross-day visitor identity. */
+/** A tab visit with a 30-minute idle timeout, independent of browser identity. */
 function session(): Session {
   const now = Date.now();
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Session | null;
     if (saved && /^[0-9a-f-]{36}$/.test(saved.id) && now - saved.touched < CONFIG.analytics.sessionIdleMs) memory = saved;
   } catch { /* Storage may be blocked. Use page memory instead. */ }
+  const tagged = acquisitionSource(location.search, '');
+  if (memory && ['x_ads','x_organic','x_share','social_share','x_other'].includes(tagged) && tagged !== memory.source) memory = null;
   if (!memory || now - memory.touched >= CONFIG.analytics.sessionIdleMs) {
     memory = { id: crypto.randomUUID(), source: acquisitionSource(location.search, document.referrer), touched: now };
   }
@@ -31,7 +34,7 @@ function session(): Session {
 }
 
 function send(payload: GameplayPayload): void {
-  const key = [payload.session, payload.event, payload.tour, payload.hole].join(':');
+  const key = [payload.session, payload.event, payload.tour, payload.hole, payload.visitor ? analyticsDay(Date.now()) : ''].join(':');
   if (sent.has(key)) return;
   sent.add(key);
   // No ranking credentials/cookies. A missing schema, offline device or rejected request never blocks play.
@@ -44,8 +47,10 @@ function send(payload: GameplayPayload): void {
 export function trackGameplay(event: GameplayEvent, tour = '', hole = 0, outcome: GameplayPayload['outcome'] = 'none'): void {
   if (!enabled()) return;
   try {
+    const identity = analyticsIdentity(location.search, 'putt');
+    if (identity.excluded) return;
     const current = session();
-    const base = { session: current.id, source: current.source };
+    const base = { session: current.id, source: current.source, ...(identity.visitor ? { visitor: identity.visitor } : {}) };
     // Always establish the denominator, including direct entry and idle-session renewal.
     send({ ...base, event: 'visit', tour: '', hole: 0, outcome: 'none' });
     if (event !== 'visit') send({ ...base, event, tour, hole, outcome });

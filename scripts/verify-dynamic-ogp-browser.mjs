@@ -55,7 +55,7 @@ try{
    const img=await context.newPage();await img.goto(card.href+'.png');await img.locator('img').waitFor({state:'visible'});
    assert.equal(await img.locator('img').evaluate(e=>e.naturalWidth),1200);
    await img.screenshot({path:'putt-ogp-'+lang+'-'+width+'-image.png'});await img.close();
-   const dest=new URL('/',base);dest.search=new URLSearchParams({tour,lang,utm_source:'share',utm_medium:'share'}).toString();
+   const dest=new URL('/',base);dest.search=new URLSearchParams({tour,lang,utm_source:'x',utm_medium:'share'}).toString();
    await page.goto(card.href);await page.waitForURL(dest.href);
    await page.locator('#hud-hole-number').waitFor({state:'visible'});
    assert.ok((await page.locator('#hud-hole-number').innerText()).length>0);

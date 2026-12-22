@@ -123,7 +123,7 @@ for(const tour of ['beginner','standard','advanced','expert'])for(const lang of 
   assert.ok(html.includes('content="PUTT'));
   assert.ok(!html.includes('content="Putt'));
   assert.ok(html.includes(conceded?'44':'39'));
-  assert.ok(html.includes('tour='+tour+'&amp;lang='+lang+'&amp;utm_source=share&amp;utm_medium=share'));
+  assert.ok(html.includes('tour='+tour+'&amp;lang='+lang+'&amp;utm_source=x&amp;utm_medium=share'));
   assert.ok(html.includes('location.replace('));
   assert.ok(!html.includes('<img '));
   const image=await fetch(page.href+'.png');
