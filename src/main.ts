@@ -1854,6 +1854,8 @@ const tuningPanel = document.getElementById('tuning-panel') as HTMLDivElement;
 const putterPower = document.getElementById('putter-power') as HTMLInputElement;
 const putterPowerValue = document.getElementById('putter-power-value')!;
 const putterPowerDetail = document.getElementById('putter-power-detail')!;
+// 基準係数は開発用の数値。通常の強さ調整には倍率だけを表示する。
+putterPowerDetail.hidden = !debugEnabled;
 const P = G.putterTuning;
 putterPower.min = String(P.minScale);
 putterPower.max = String(P.maxScale);
