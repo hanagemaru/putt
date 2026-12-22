@@ -1,5 +1,12 @@
 # 現在地 / Project Status
 
+## 2026-12-22: 強さ調整の開発用係数を非表示
+
+- 強さの調整UIは引き続き利用可能。基準係数の行だけ、日英とも既定で非表示とし、既存の `?debug=1` に限って表示する。パター反発倍率・保存・物理計算は変更なし。
+- 12/18の PR [#122](https://github.com/hanagemaru/putt/pull/122) はマージ済み。新URLは[本番公開成功](https://github.com/hanagemaru/putt/actions/runs/50301777474)。旧URLは[デプロイ・smoke test・計測保存成功](https://github.com/hanagemaru/putt/actions/runs/50301777535)（Chromiumインストール失敗で最終ブラウザ検証は未実施）。12/22ユーザー了承により旧URLをOKとして扱う。ただしラウンド結果画面・実際のX投稿/OGP表示の実機確認は未実施。
+
+下記12/15以前の投稿画像作業記録は当時の経過。
+
 ## 2026-12-15: 投稿画像のPUTTロゴをゲームのタイトルに寄せる（PR #122）
 
 - 前回のタイポグラフィ版は [CI全成功](https://github.com/hanagemaru/putt/actions/runs/49536142151)。ユーザー指示で投稿画像のPUTTを拡大し、ゲームの .menu-title と同じDotGothic16、0.16em相当の字間、#9ede8a、#0d140d の4方向縁取り、#27431f の右下影を既存PNGレンダラーで再現。ブラウザの合成太字・描画とは完全な画素一致ではない。スコア欄、共有仕様、本番は維持。
