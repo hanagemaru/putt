@@ -62,4 +62,39 @@ try{
    console.log('PASS: confirmation, image failure, PUTT title, exact PNG and direct tour launch',lang,tour,width,height,page.url());
   }finally{await context.close();}
  }
+ // Temporary QA: real touch events against the deployed game, not just result previews.
+ for (const [lang,width,height] of [['ja',390,844],['en',320,640]]) {
+  const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+  try {
+   const page=await context.newPage();
+   await page.goto(new URL('/?tour=beginner&lang='+lang,base).href);
+   const adjust=page.locator('#hud-adjust'), panel=page.locator('#tuning-panel'), backdrop=page.locator('#tuning-backdrop'), stroke=page.locator('#stroke'), shot=page.locator('#hud-shot-value');
+   await page.locator('#hud-hole-number').waitFor({state:'visible'});
+   await page.touchscreen.tap(width/2,height/2);
+   await stroke.waitFor({state:'visible'});await adjust.waitFor({state:'visible'});
+   const origShot=await shot.innerText();
+   const tapId=async id=>{const b=await page.locator('#'+id).boundingBox();assert.ok(b,id);await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);};
+   const open=async()=>{await tapId('hud-adjust');await panel.waitFor({state:'visible'});assert.equal(await backdrop.isVisible(),true);};
+   const closed=async()=>{await panel.waitFor({state:'hidden'});assert.equal(await backdrop.isVisible(),false);assert.equal(await shot.innerText(),origShot);assert.equal(await stroke.isVisible(),true);};
+   await page.evaluate(()=>{window.__tuningEvents=[];for(const id of ['stroke','home-button','stroke-back','stroke-cup-check'])for(const event of ['pointerdown','pointerup','click'])document.getElementById(id).addEventListener(event,()=>window.__tuningEvents.push(id+':'+event));});
+   await open();
+   const slider=page.locator('#putter-power');const before=await slider.inputValue(), b=await slider.boundingBox();assert.ok(b);
+   await page.touchscreen.tap(b.x+b.width*0.8,b.y+b.height/2);
+   assert.notEqual(await slider.inputValue(),before);assert.equal(await panel.isVisible(),true);
+   await page.touchscreen.tap(width/2,height/2);await closed();
+   for(const id of ['home-button','stroke-back','stroke-cup-check','hud-adjust']) {
+    await open();const b=await page.locator('#'+id).boundingBox();assert.ok(b);
+    const x=b.x+b.width/2,y=b.y+b.height/2;
+    assert.equal(await page.evaluate(([x,y])=>document.elementFromPoint(x,y).id,[x,y]),'tuning-backdrop');
+    await page.touchscreen.tap(x,y);await closed();
+    assert.equal(await page.locator('#home-dialog').isVisible(),false);
+   }
+   assert.deepEqual(await page.evaluate(()=>window.__tuningEvents),[],'No underlying pointer or click events during dismissal');
+   await tapId('home-button');await page.locator('#home-dialog').waitFor({state:'visible'});await tapId('home-cancel');await page.locator('#home-dialog').waitFor({state:'hidden'});
+   await tapId('stroke-cup-check');await stroke.waitFor({state:'hidden'});assert.equal(await adjust.isVisible(),true);
+   await page.touchscreen.tap(width/2,height/2);await stroke.waitFor({state:'visible'});
+   await tapId('stroke-back');await adjust.waitFor({state:'hidden'});
+   console.log('PASS: real touch dismissal, slider, no click-through to stroke/home/camera/back, normal next taps',lang,width,height);
+  }finally{await context.close();}
+ }
 }finally{await browser.close();}
