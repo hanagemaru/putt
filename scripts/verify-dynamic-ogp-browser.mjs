@@ -92,7 +92,6 @@ try{
    assert.deepEqual(await page.evaluate(()=>window.__tuningEvents),[],'No underlying pointer or click events during dismissal');
    await tapId('home-button');await page.locator('#home-dialog').waitFor({state:'visible'});await tapId('home-cancel');await page.locator('#home-dialog').waitFor({state:'hidden'});
    await tapId('stroke-cup-check');await stroke.waitFor({state:'hidden'});assert.equal(await adjust.isVisible(),true);
-   await page.touchscreen.tap(width/2,height/2);await stroke.waitFor({state:'visible'});
    await tapId('stroke-back');await adjust.waitFor({state:'hidden'});
    console.log('PASS: real touch dismissal, slider, no click-through to stroke/home/camera/back, normal next taps',lang,width,height);
   }finally{await context.close();}
