@@ -136,6 +136,11 @@ export class StrokeView {
     if (!this.active || this.pointerId === null) this.restPutter();
   }
 
+  /** ストローク中の別操作で調整パネルを開かないための判定 */
+  hasActivePointer(): boolean {
+    return this.pointerId !== null;
+  }
+
   /** STROKE に入る。オーバーレイを出してスワイプを待つ */
   enter(): void {
     this.active = true;
