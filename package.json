@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "tsc && vite build",
+    "build": "tsc && node scripts/ogp-version.mjs dist public/ogp.png=https://hanage.app/games/putt/play/ogp.png -- vite build",
     "preview": "vite preview --host",
     "build:cloudflare": "PUTT_BASE=/ npm run build",
     "build:hub-preview": "PUTT_BASE=/games/putt/play/ npm run build",

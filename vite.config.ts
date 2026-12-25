@@ -4,6 +4,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Node の型は入れていないので、ここで使う分だけ宣言する
 declare const process: { env: Record<string, string | undefined> };
 
+const fixedOgp = "https://hanage.app/games/putt/play/ogp.png";
+const versionedOgp = (JSON.parse(process.env.HANAGE_FIXED_OGP_MAP || "{}") as Record<string, string>)[fixedOgp] || fixedOgp;
+
 // 配信先ごとにベースパスが違う。
 // - GitHub Pages（従来）: プロジェクトサイトなので `/putt/` 配下
 // - Cloudflare Workers（putt.hanage.app）: 独自ドメインの直下なので `/`
@@ -60,7 +63,7 @@ function puttPwa(basePath: string): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(html: string) {
-        let result = html.split(`"/${MANIFEST_FILE}"`).join(`"${basePath}${MANIFEST_FILE}"`);
+        let result = html.split(fixedOgp).join(versionedOgp).split(`"/${MANIFEST_FILE}"`).join(`"${basePath}${MANIFEST_FILE}"`);
         const hubPlayUrl = 'https://hanage.app/games/putt/play/';
         // New path: signal the preferred indexable game URL to crawlers.
         // Old Putt: only switch canonical after the new game is actually live.
